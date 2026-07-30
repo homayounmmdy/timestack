@@ -2,10 +2,20 @@
 
 A simple yet effective time management tool to help you track, stack, and manage tasks and time spent throughout your day.
 
-<img width="1027" height="717" alt="Screenshot 2025-07-23 171554" src="https://github.com/user-attachments/assets/cbe26801-ac1f-4838-a51f-cc281b58a9d1" />
+<div align="center">
+  <table>
+    <tr>
+      <td><img width="250" height="400" alt="1000045628" src="https://github.com/user-attachments/assets/a48f28b7-2198-49fa-aa4c-6fc11e2dd841" />
+</td>
+      <td><img width="250" height="400"  alt="1000045629" src="https://github.com/user-attachments/assets/bde5bb7a-19b1-4f64-936d-2ceb7ab2788f" />
+</td>
+      <td><img width="250" height="400" alt="1000045630" src="https://github.com/user-attachments/assets/eed1940a-00e5-4b8b-aa0d-3e7711e547f6" />
+</td>
+    </tr>
+  </table>
+</div>
 
-🔗 **Live Demo:** [https://time-calculator-beta.netlify.app/](https://time-calculator-beta.netlify.app/)  
-*(Note: Consider updating this URL once you redeploy under the new name)*
+🔗 **Live Demo:** [https://trytimestack.netlify.app/](https://trytimestack.netlify.app/)  
 
 ## Features ✨
 
@@ -53,7 +63,6 @@ open index.html
 ```
 
 > Works in any modern browser. No build step required!  
-> *(Note: Update the repository URL above if you rename your GitHub repo to `timestack`)*
 
 ## Contributing 🤝
 
