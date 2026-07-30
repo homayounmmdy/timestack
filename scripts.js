@@ -1,5 +1,5 @@
 let timeEntries = [];
-let totalMinutes = 0;
+let totalMinutesGlobal = 0;
 let editingId = null;
 let openEntryId = null;
 
@@ -9,7 +9,7 @@ function loadFromLocalStorage() {
   if (savedData) {
     timeEntries = JSON.parse(savedData);
     // Recalculate total minutes
-    totalMinutes = timeEntries.reduce(
+    totalMinutesGlobal = timeEntries.reduce(
       (total, entry) => total + entry.totalMinutes,
       0,
     );
@@ -46,7 +46,7 @@ function addTime() {
     const entry = timeEntries.find((e) => e.id === editingId);
 
     // remove old total
-    totalMinutes -= entry.totalMinutes;
+    totalMinutesGlobal -= entry.totalMinutes;
 
     // update entry
     entry.title = title;
@@ -55,7 +55,7 @@ function addTime() {
     entry.totalMinutes = hours * 60 + minutes;
 
     // add new total
-    totalMinutes += entry.totalMinutes;
+    totalMinutesGlobal += entry.totalMinutes;
 
     editingId = null;
     document.querySelector(".btn").textContent = "Add Time";
@@ -71,7 +71,7 @@ function addTime() {
     };
 
     timeEntries.push(entry);
-    totalMinutes += entry.totalMinutes;
+    totalMinutesGlobal += entry.totalMinutes;
   }
 
   updateDisplay();
@@ -85,7 +85,7 @@ function deleteTime(id) {
   }
   const entryIndex = timeEntries.findIndex((entry) => entry.id === id);
   if (entryIndex > -1) {
-    totalMinutes -= timeEntries[entryIndex].totalMinutes;
+    totalMinutesGlobal -= timeEntries[entryIndex].totalMinutes;
     timeEntries.splice(entryIndex, 1);
     updateDisplay();
     saveToLocalStorage(); // Save after deleting
@@ -98,8 +98,8 @@ function updateDisplay() {
 }
 
 function updateTotalTime() {
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
+  const hours = Math.floor(totalMinutesGlobal / 60);
+  const minutes = totalMinutesGlobal % 60;
   document.getElementById("totalTime").textContent = `${hours
     .toString()
     .padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
@@ -185,33 +185,8 @@ document.addEventListener("keydown", function (e) {
   }
 });
 
-// Initialize the app
-function init() {
-  loadFromLocalStorage();
-  updateDisplay();
-}
-
-// Call init when the page loads
-window.onload = init;
-
-// Updated clearAll function
-function clearAll() {
-  showCustomConfirm(
-    "This action cannot be undone. All time entries will be permanently deleted.",
-    () => {
-      timeEntries = [];
-      totalMinutes = 0;
-      updateDisplay();
-      saveToLocalStorage();
-      editingId = null;
-      openEntryId = null;
-      document.querySelector(".btn").textContent = "Add Time";
-    },
-  );
-}
-
 // New function for custom confirm dialog with Cancel button
-function showCustomConfirm(message, onConfirm) {
+function showCustomConfirm(message, onConfirm, onCancel) {
   const modal = document.getElementById("customAlert");
   const messageEl = document.getElementById("alertMessage");
   const content = modal.querySelector(".custom-alert-content");
@@ -222,7 +197,7 @@ function showCustomConfirm(message, onConfirm) {
   // Add icon
   const icon = document.createElement("span");
   icon.className = "custom-alert-icon";
-  icon.textContent = "⚠️";
+  icon.textContent = "⏱️";
   content.insertBefore(icon, content.firstChild);
 
   // Add title
@@ -353,7 +328,7 @@ function clearAll() {
     "This action cannot be undone. All time entries will be permanently deleted.",
     () => {
       timeEntries = [];
-      totalMinutes = 0;
+      totalMinutesGlobal = 0;
       updateDisplay();
       saveToLocalStorage();
       editingId = null;
@@ -623,3 +598,228 @@ function handleMouseUp(e) {
   document.removeEventListener("mousemove", handleMouseMove);
   document.removeEventListener("mouseup", handleMouseUp);
 }
+
+// --- TIMER STATE ---
+let timerInterval = null;
+let timerStartTime = 0;
+let elapsedSeconds = 0;
+let isTimerRunning = false;
+
+
+
+// --- MODE TOGGLE ---
+function setMode(mode) {
+  const timerSection = document.getElementById("timerSection");
+  const manualSection = document.getElementById("manualSection");
+  const timerBtn = document.getElementById("timerModeBtn");
+  const manualBtn = document.getElementById("manualModeBtn");
+
+  if (mode === "timer") {
+    timerSection.style.display = "block";
+    manualSection.style.display = "none";
+    timerBtn.classList.add("active");
+    manualBtn.classList.remove("active");
+  } else {
+    // Auto-pause timer if user switches to manual to prevent data loss
+    if (isTimerRunning) pauseTimer(); 
+    timerSection.style.display = "none";
+    manualSection.style.display = "block";
+    timerBtn.classList.remove("active");
+    manualBtn.classList.add("active");
+  }
+}
+
+// --- TIMER FUNCTIONS ---
+function startTimer() {
+  if (isTimerRunning) return;
+  
+  isTimerRunning = true;
+  timerStartTime = Date.now() - (elapsedSeconds * 1000);
+  
+  document.getElementById("startBtn").style.display = "none";
+  document.getElementById("pauseBtn").style.display = "inline-block";
+  document.getElementById("saveTimerBtn").style.display = "none";
+  document.getElementById("discardBtn").style.display = "none";
+
+  saveTimerState(); // Persist state
+  
+  timerInterval = setInterval(() => {
+    elapsedSeconds = Math.floor((Date.now() - timerStartTime) / 1000);
+    document.getElementById("timerDisplay").textContent = formatTime(elapsedSeconds);
+  }, 1000);
+}
+
+function pauseTimer() {
+  if (!isTimerRunning) return;
+  
+  isTimerRunning = false;
+  clearInterval(timerInterval);
+  elapsedSeconds = Math.floor((Date.now() - timerStartTime) / 1000);
+  
+  document.getElementById("startBtn").style.display = "inline-block";
+  document.getElementById("startBtn").textContent = "Resume";
+  document.getElementById("pauseBtn").style.display = "none";
+  document.getElementById("saveTimerBtn").style.display = "inline-block";
+  document.getElementById("discardBtn").style.display = "inline-block";
+
+  saveTimerState();
+}
+
+function saveTimerEntry() {
+  const title = document.getElementById("timerTitle").value.trim() || "Untimed Task";
+  const totalMinutes = Math.ceil(elapsedSeconds / 60); // Round up to nearest minute
+
+  if (totalMinutes === 0) {
+    showAlert("Please let the timer run for at least 1 minute.");
+    return;
+  }
+
+  addEntryToState(title, totalMinutes);
+  resetTimerUI();
+}
+
+function discardTimer() {
+  resetTimerUI();
+}
+
+function resetTimerUI() {
+  clearInterval(timerInterval);
+  isTimerRunning = false;
+  elapsedSeconds = 0;
+  timerStartTime = 0;
+  
+  document.getElementById("timerDisplay").textContent = "00:00:00";
+  document.getElementById("timerTitle").value = "";
+  document.getElementById("startBtn").style.display = "inline-block";
+  document.getElementById("startBtn").textContent = "Start";
+  document.getElementById("pauseBtn").style.display = "none";
+  document.getElementById("saveTimerBtn").style.display = "none";
+  document.getElementById("discardBtn").style.display = "none";
+  
+  localStorage.removeItem("timerState");
+  document.title = "TimeStack"; // Reset tab title
+}
+
+function formatTime(totalSeconds) {
+  const h = Math.floor(totalSeconds / 3600).toString().padStart(2, "0");
+  const m = Math.floor((totalSeconds % 3600) / 60).toString().padStart(2, "0");
+  const s = (totalSeconds % 60).toString().padStart(2, "0");
+  return `${h}:${m}:${s}`;
+}
+
+// --- BACKGROUND OPTIMIZATION & PERSISTENCE ---
+function saveTimerState() {
+  const state = {
+    isRunning: isTimerRunning,
+    startTime: timerStartTime,
+    elapsed: elapsedSeconds
+  };
+  localStorage.setItem("timerState", JSON.stringify(state));
+}
+
+function resumeTimerFromStorage() {
+  const saved = localStorage.getItem("timerState");
+  if (saved) {
+    const state = JSON.parse(saved);
+    if (state.isRunning) {
+      isTimerRunning = true;
+      timerStartTime = state.startTime;
+      elapsedSeconds = state.elapsed;
+      
+      // UI updates
+      document.getElementById("startBtn").style.display = "none";
+      document.getElementById("pauseBtn").style.display = "inline-block";
+      
+      timerInterval = setInterval(() => {
+        elapsedSeconds = Math.floor((Date.now() - timerStartTime) / 1000);
+        document.getElementById("timerDisplay").textContent = formatTime(elapsedSeconds);
+      }, 1000);
+    }
+  }
+}
+
+function setupVisibilityReminders() {
+  // 🚀 Updates browser tab title when user switches tabs, acting as a lightweight reminder
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && isTimerRunning) {
+      document.title = `⏱️ ${formatTime(elapsedSeconds)} - TimeStack`;
+    } else {
+      document.title = "TimeStack";
+    }
+  });
+
+  // 🚀 Warns user if they try to close the tab while timer is running
+  window.addEventListener("beforeunload", (e) => {
+    if (isTimerRunning) {
+      e.preventDefault();
+      e.returnValue = "Your timer is still running. Are you sure you want to leave?";
+    }
+  });
+}
+
+// --- EXISTING FUNCTIONS (Updated to share logic) ---
+function addManualTime() {
+  const title = document.getElementById("title").value.trim();
+  const hours = parseInt(document.getElementById("hours").value) || 0;
+  const minutes = parseInt(document.getElementById("minutes").value) || 0;
+
+  if (!title) {
+    showAlert("Please enter a title for this time entry.");
+    return;
+  }
+  if (hours === 0 && minutes === 0) {
+    showAlert("Please enter a valid time.");
+    return;
+  }
+  if (minutes > 59 || hours > 999) {
+    showAlert("Invalid time values.");
+    return;
+  }
+
+  addEntryToState(title, hours * 60 + minutes);
+  
+  // Clear manual inputs
+  document.getElementById("title").value = "";
+  document.getElementById("hours").value = "";
+  document.getElementById("minutes").value = "";
+}
+
+// Shared function to add entry to state, update UI, and save
+function addEntryToState(title, totalMinutes) {
+  // Handle edit mode if active
+  if (editingId !== null) {
+    const entry = timeEntries.find((e) => e.id === editingId);
+    totalMinutes -= entry.totalMinutes; // Remove old
+    entry.title = title;
+    entry.totalMinutes = totalMinutes;
+    entry.hours = Math.floor(totalMinutes / 60);
+    entry.minutes = totalMinutes % 60;
+    editingId = null;
+    document.querySelector(".btn").textContent = "Add Time"; // Reset manual button text
+  } else {
+    timeEntries.push({
+      id: Date.now(),
+      title,
+      hours: Math.floor(totalMinutes / 60),
+      minutes: totalMinutes % 60,
+      totalMinutes,
+    });
+  }
+
+  // Recalculate total safely
+  totalMinutesGlobal = timeEntries.reduce((total, entry) => total + entry.totalMinutes, 0);
+  
+  updateDisplay();
+  saveToLocalStorage();
+}
+
+// Initialize the app
+function init() {
+  loadFromLocalStorage();
+  updateDisplay();
+  resumeTimerFromStorage();
+  setupVisibilityReminders();
+}
+
+// Call init when the page loads
+window.onload = init;
