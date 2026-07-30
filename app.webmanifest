@@ -1,12 +1,12 @@
 {
-  "name": "Time Calculator",
-  "short_name": "TimeCalculator",
+  "name": "TimeStack",
+  "short_name": "TimeStack",
   "theme_color": "#4579ff",
   "display": "standalone",
   "background_color": "#4579ff",
   "start_url": "/",
   "scope": "/",
-  "description": "The app for calculator the amount of time during day for your tasks.",
+  "description": "A simple and effective app to track and stack the time spent on your daily tasks.",
   "icons": [
     {
       "src": "images/icons/icon-maskable.png",
@@ -29,14 +29,23 @@
   ],
   "screenshots": [
     {
-      "src": "images/screen1.jpg",
-      "type": "image/jpeg",
-      "description": "The time calculator form"
+      "src": "images/screen1.png",
+      "type": "image/png",
+      "description": "The TimeStack task entry form",
+      "form_factor": "narrow"
     },
     {
-      "src": "images/screen2.jpg",
-      "type": "image/jpeg",
-      "description": "List of the tasks"
+      "src": "images/screen2.png",
+      "type": "image/png",
+      "description": "List of tracked time entries",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "images/screen3.png",
+      "type": "image/png",
+      "description": "TimeStack desktop view",
+      "form_factor": "wide",
+      "sizes": "1919x934"
     }
   ]
 }

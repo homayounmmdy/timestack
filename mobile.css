@@ -2,6 +2,7 @@
   .container {
     width: 100%;
     border: none;
+    padding: 20px 10px;
   }
   .main-title {
     margin-bottom: 15px;
@@ -11,6 +12,9 @@
     display: none;
   }
 
+  .input-section {
+    padding: 12px;
+  }
   .time-inputs {
     grid-template-columns: 1fr;
     gap: 12px;
