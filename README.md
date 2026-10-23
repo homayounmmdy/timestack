@@ -15,7 +15,7 @@ A simple yet effective time management tool to help you track, stack, and manage
   </table>
 </div>
 
-🔗 **Live Demo:** [https://trytimestack.netlify.app/](https://trytimestack.netlify.app/)  
+🔗 **Live Demo:** [https://trytimestack.vercel.app/](https://trytimestack.vercel.app)  
 
 ## Features ✨
 
