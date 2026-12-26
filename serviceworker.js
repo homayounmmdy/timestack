@@ -1,4 +1,4 @@
-const CACHE_NAME = "time-calculator-v1";
+const CACHE_NAME = "timestack-v2";
 
 const ASSETS_TO_CACHE = [
   "./",
@@ -11,6 +11,7 @@ const ASSETS_TO_CACHE = [
   "./images/icons/android-chrome-192x192.png",
   "./images/icons/android-chrome-512x512.png",
   "./images/icons/maskable_icon.png",
+  "./install.js",
   "./images/favicon.ico",
   "./images/icons/favicon-16x16.png",
   "./images/icons/favicon-32x32.png",
@@ -43,11 +44,16 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Fetch → offline support
+// Fetch → network first (so updates arrive), cache as offline fallback
 self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      return cachedResponse || fetch(event.request);
-    }),
+    fetch(event.request)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((r) => r || caches.match("./index.html"))),
   );
 });

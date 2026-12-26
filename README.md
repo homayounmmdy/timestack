@@ -1,5 +1,7 @@
 # TimeStack ⏱️
 
+<p align="center"><img src="images/demo.gif" alt="TimeStack demo" width="300"></p>
+
 A simple yet effective time management tool to help you track, stack, and manage tasks and time spent throughout your day.
 
 <div align="center">
@@ -16,6 +18,13 @@ A simple yet effective time management tool to help you track, stack, and manage
 </div>
 
 🔗 **Live Demo:** [https://trytimestack.vercel.app/](https://trytimestack.vercel.app)  
+
+## Install as an app 📲
+
+TimeStack is an installable PWA and works offline.
+
+- **Android / desktop Chrome or Edge:** tap the **Install app** button at the top (shown only when the app is not installed yet).
+- **iPhone / iPad (Safari):** tap **Install app**, then **Share → Add to Home Screen**.
 
 ## Features ✨
 

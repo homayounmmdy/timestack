@@ -806,3 +806,15 @@ body.modal-open {
     margin-top: 40px;
   }
 }
+/* install */
+.install-btn {
+  display: block; margin: 0 auto 16px; padding: 10px 22px; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-weight: 700; color: #fff; background: rgba(69, 121, 255, 0.85);
+  box-shadow: 0 6px 18px rgba(69, 121, 255, 0.35); backdrop-filter: blur(8px);
+}
+.install-btn[hidden], .ios-hint[hidden] { display: none; }
+.ios-hint {
+  margin: 0 auto 16px; max-width: 420px; padding: 10px 14px; border-radius: 14px; text-align: center;
+  background: rgba(255, 255, 255, 0.2); color: #fff; backdrop-filter: blur(10px);
+}
+.ios-hint button { background: none; border: 0; color: inherit; cursor: pointer; }
